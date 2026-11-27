@@ -1,0 +1,653 @@
+import { describe, test } from "node:test"
+import assert from "node:assert/strict"
+import * as THREE from "three"
+import { composeVector, entriesOf } from "#render/vector/svg.js"
+import { vectorTitle } from "#render/vector/title.js"
+import { mergedByFill } from "#render/vector/polygons.js"
+import { unionOf } from "#render/vector/union.js"
+import { close } from "../helpers/assert.js"
+import { BLUE, GREEN, RED, YELLOW, boundsOf, gradientsOf, meshOf, pathsFilled, pathsOf, plain, textureOf, titleOf, verticalAt, whole } from "../helpers/vector.js"
+
+function windingAt(polygons, x, y) {
+  let winding = 0
+  for (const polygon of polygons) {
+    for (const [index, [ax, ay]] of polygon.entries()) {
+      const [bx, by] = polygon[(index + 1) % polygon.length]
+      if ((ay <= y) === (by <= y)) continue
+      if (ax + (y - ay) / (by - ay) * (bx - ax) > x) winding += by > ay ? 1 : -1
+    }
+  }
+  return winding
+}
+
+function fillAt(markup, x, y) {
+  return pathsOf(markup).findLast(path => windingAt(path.polygons, x, y))?.fill ?? null
+}
+
+function polygonBounds(markup, fill) {
+  return pathsFilled(markup, fill).flatMap(path => path.polygons).map(polygon => boundsOf([polygon]))
+}
+
+function signedArea(polygon) {
+  return polygon.reduce((sum, [x, y], index) => {
+    const [nextX, nextY] = polygon[(index + 1) % polygon.length]
+    return sum + x * nextY - nextX * y
+  }, 0) / 2
+}
+
+describe("vectorTitle output", () => {
+  test("is null for an empty scene", () => {
+    assert.equal(titleOf(), null)
+  })
+
+  test("is null when the only texture is fully transparent", () => {
+    assert.equal(titleOf(whole(textureOf(4, 4, () => [255, 0, 0, 0]))), null)
+  })
+
+  test("a flat texture is one solid quad", () => {
+    const { width, height, markup } = titleOf(whole(textureOf(4, 4, () => [18, 52, 86])))
+    assert.deepEqual([width, height], [64, 64])
+    assert.ok(!markup.includes("linearGradient"))
+    const paths = pathsOf(markup)
+    assert.equal(paths.length, 1)
+    assert.equal(paths[0].fill, "#123456")
+    assert.deepEqual(boundsOf(paths[0].polygons), { left: 0, right: 64, top: 0, bottom: 64 })
+  })
+
+  test("an untextured mesh uses its material colour", () => {
+    const paths = pathsOf(titleOf(plain([{ left: 0, right: 64, bottom: 0, top: 64 }], "#ff8000")).markup)
+    assert.equal(paths[0].fill, "#ff8000")
+  })
+
+  test("the longest side of the title matches the resolution", () => {
+    const scene = new THREE.Scene()
+    scene.add(plain([{ left: -1, right: 1, bottom: -0.5, top: 0.5 }], "#ff0000"))
+    scene.updateMatrixWorld(true)
+    const camera = new THREE.OrthographicCamera(-1, 1, 0.5, -0.5, 0.1, 100)
+    camera.position.z = 10
+    const { width, height } = vectorTitle(scene, camera, new THREE.Vector2(200, 100), 64)
+    assert.deepEqual([width, height], [64, 32])
+  })
+
+  test("uses the camera view size over the given size when a view is set", () => {
+    const scene = new THREE.Scene()
+    scene.add(plain([{ left: -1, right: 1, bottom: -1, top: 1 }], "#ff0000"))
+    scene.updateMatrixWorld(true)
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
+    camera.position.z = 10
+    camera.setViewOffset(100, 50, 0, 0, 100, 50)
+    const { width, height } = vectorTitle(scene, camera, new THREE.Vector2(1, 1), 64)
+    assert.deepEqual([width, height], [64, 32])
+  })
+})
+
+describe("vectorTitle faces", () => {
+  const FLIPPED = [{ left: 64, right: 0, bottom: 0, top: 64 }]
+
+  test("a face pointing away is culled", () => {
+    assert.equal(titleOf(plain(FLIPPED, "#ff0000")), null)
+  })
+
+  test("a back side material shows a face pointing away and hides one facing", () => {
+    assert.equal(pathsOf(titleOf(plain(FLIPPED, "#ff0000", { side: THREE.BackSide })).markup).length, 1)
+    assert.equal(titleOf(plain([{ left: 0, right: 64, bottom: 0, top: 64 }], "#ff0000", { side: THREE.BackSide })), null)
+  })
+
+  test("a mirrored mesh keeps its facing", () => {
+    const mesh = plain([{ left: -64, right: 0, bottom: 0, top: 64 }], "#ff0000")
+    mesh.scale.x = -1
+    assert.deepEqual(boundsOf(pathsOf(titleOf(mesh).markup)[0].polygons), { left: 0, right: 64, top: 0, bottom: 64 })
+  })
+
+  test("paints in render order", () => {
+    const first = plain([{ left: 0, right: 64, bottom: 0, top: 64 }], "#ff0000", { depthWrite: false })
+    const second = plain([{ left: 0, right: 64, bottom: 0, top: 64 }], "#0000ff", { depthWrite: false })
+    first.renderOrder = 2
+    second.renderOrder = 1
+    assert.deepEqual(pathsOf(titleOf(first, second).markup).map(path => path.fill), ["#0000ff", "#ff0000"])
+  })
+
+  test("an earlier mesh hides what it covers on a later one", () => {
+    const front = plain([{ left: 0, right: 32, bottom: 0, top: 64 }], "#ff0000", {}, 1)
+    const rear = plain([{ left: 0, right: 64, bottom: 0, top: 64 }], "#0000ff", {}, 0)
+    rear.renderOrder = 1
+    const { markup } = titleOf(front, rear)
+    assert.deepEqual(boundsOf(pathsFilled(markup, "#0000ff")[0].polygons), { left: 32, right: 64, top: 0, bottom: 64 })
+    assert.deepEqual(boundsOf(pathsFilled(markup, "#ff0000")[0].polygons), { left: 0, right: 32, top: 0, bottom: 64 })
+  })
+
+  test("a fully covered mesh is left out", () => {
+    const front = plain([{ left: 0, right: 64, bottom: 0, top: 64 }], "#ff0000", {}, 1)
+    const rear = plain([{ left: 8, right: 32, bottom: 8, top: 32 }], "#0000ff", {}, 0)
+    rear.renderOrder = 1
+    assert.equal(pathsFilled(titleOf(front, rear).markup, "#0000ff").length, 0)
+  })
+
+  test("a mesh that does not write depth hides nothing", () => {
+    const front = plain([{ left: 0, right: 32, bottom: 0, top: 64 }], "#ff0000", { depthWrite: false }, 1)
+    const rear = plain([{ left: 0, right: 64, bottom: 0, top: 64 }], "#0000ff", {}, 0)
+    rear.renderOrder = 1
+    assert.deepEqual(boundsOf(pathsFilled(titleOf(front, rear).markup, "#0000ff")[0].polygons), { left: 0, right: 64, top: 0, bottom: 64 })
+  })
+
+  test("a colour masked mesh clips what is behind it without being painted", () => {
+    const clip = plain([{ left: 0, right: 32, bottom: 0, top: 64 }], "#ff0000", { colorWrite: false }, 1)
+    const rear = plain([{ left: 0, right: 64, bottom: 0, top: 64 }], "#0000ff", {}, 0)
+    rear.renderOrder = 1
+    const { width, height, markup } = titleOf(clip, rear)
+    assert.equal(pathsFilled(markup, "#ff0000").length, 0)
+    assert.deepEqual([width, height], [32, 64])
+    assert.deepEqual(boundsOf(pathsFilled(markup, "#0000ff")[0].polygons), { left: 0, right: 32, top: 0, bottom: 64 })
+  })
+
+  test("holes in a texture are cut with opposite winding", () => {
+    const texture = textureOf(4, 4, (x, y) => x > 0 && x < 3 && y > 0 && y < 3 ? [0, 0, 0, 0] : RED)
+    const paths = pathsOf(titleOf(whole(texture)).markup)
+    assert.equal(paths.length, 1)
+    const [first, second] = paths[0].polygons
+    assert.equal(paths[0].polygons.length, 2)
+    assert.equal(Math.sign(signedArea(first)), -Math.sign(signedArea(second)))
+    const areas = [Math.abs(signedArea(first)), Math.abs(signedArea(second))].sort((a, b) => a - b)
+    assert.deepEqual(areas, [1024, 4096])
+  })
+})
+
+describe("vectorTitle colours", () => {
+  test("a mesh without plain coordinates, like the outline, reads the sharp texture and not the plain copy", () => {
+    const texture = textureOf(64, 64, () => RED)
+    texture.userData.plain = { image: textureOf(64, 64, () => BLUE).image }
+    const { markup } = titleOf(whole(texture))
+    assert.equal(pathsFilled(markup, "#ff0000").length, 1)
+    assert.equal(pathsFilled(markup, "#0000ff").length, 0)
+  })
+
+  test("a vertical ramp is one vertical gradient that matches the texture", () => {
+    const { markup } = titleOf(whole(textureOf(8, 64, (x, y) => [y * 4, 0, 0])))
+    const gradients = gradientsOf(markup)
+    assert.equal(gradients.length, 1)
+    const [gradient] = gradients
+    assert.equal(gradient.x1, gradient.x2)
+    assert.deepEqual([gradient.y1, gradient.y2], [0, 64])
+    for (let y = 0; y < 64; y++) close(verticalAt(gradient, y + 0.5)[0], y * 4, 2.5)
+  })
+
+  test("a horizontal ramp is one horizontal gradient", () => {
+    const { markup } = titleOf(whole(textureOf(64, 8, x => [0, x * 4, 0])))
+    const [gradient] = gradientsOf(markup)
+    assert.equal(gradient.y1, gradient.y2)
+    assert.deepEqual([gradient.x1, gradient.x2], [0, 64])
+    assert.deepEqual(gradient.stops[0].colour, [0, 0, 0])
+    assert.deepEqual(gradient.stops.at(-1).colour, [0, 252, 0])
+  })
+
+  test("two hard colours become a base and a layer", () => {
+    const { markup } = titleOf(whole(textureOf(16, 16, (x, y) => y < 12 ? RED : BLUE)))
+    assert.ok(!markup.includes("linearGradient"))
+    const paths = pathsOf(markup)
+    assert.deepEqual(paths.map(path => path.fill), ["#ff0000", "#0000ff"])
+    assert.deepEqual(boundsOf(paths[1].polygons), { left: 0, right: 64, top: 48, bottom: 64 })
+  })
+
+  test("the base stops short of an outer edge a layer runs along", () => {
+    const { markup } = titleOf(whole(textureOf(16, 16, (x, y) => y < 4 ? BLUE : RED)))
+    assert.deepEqual(boundsOf(pathsFilled(markup, "#ff0000")[0].polygons), { left: 0, right: 64, top: 12, bottom: 64 })
+    assert.deepEqual(boundsOf(pathsFilled(markup, "#0000ff")[0].polygons), { left: 0, right: 64, top: 0, bottom: 16 })
+  })
+
+  test("a base with gaps stops one texel under the shape around it", () => {
+    const { markup } = titleOf(whole(textureOf(32, 32, (x, y) => {
+      if (x < 2 || y < 2 || x >= 30 || y >= 30) return [0, 0, 0, 0]
+      return x < 6 || y < 6 || x >= 26 || y >= 26 ? [0, 200, 0] : RED
+    })))
+    assert.deepEqual(boundsOf(pathsFilled(markup, "#ff0000")[0].polygons), { left: 6, right: 50, top: 6, bottom: 50 })
+  })
+
+  test("the part of an edge a later shape covers is simplified", () => {
+    const stairs = [[8, 20, 60], [20, 32, 48], [32, 44, 60], [44, 56, 48]].map(([left, right, top]) => ({ left, right, bottom: 0, top }))
+    const { markup } = titleOf(plain(stairs, 0x000000), plain([{ left: 0, right: 64, bottom: 24, top: 64 }], 0xff0000))
+    const [black] = pathsFilled(markup, "#000000")[0].polygons
+    assert.ok(black.length <= 6, `${black.length} points`)
+    const { left, right, bottom } = boundsOf([black])
+    assert.deepEqual({ left, right, bottom }, { left: 8, right: 56, bottom: 64 })
+  })
+
+  test("a base joins the same colour on another face when nothing lands between them", () => {
+    const uv = (left, right) => [left / 64, 0, right / 64, 1]
+    const texture = textureOf(64, 64, (x, y) => {
+      if (x < 24) return x >= 8 && x < 16 && y >= 8 && y < 24 ? YELLOW : BLUE
+      return x >= 40 && (x < 48 || y < 32) ? BLUE : RED
+    })
+    const faces = [{ left: 0, right: 24, bottom: 0, top: 64, uv: uv(0, 24) }, { left: 40, right: 64, bottom: 0, top: 64, uv: uv(40, 64) }]
+    const { markup } = titleOf(meshOf(faces, new THREE.MeshBasicMaterial({ map: texture })))
+    assert.equal(pathsFilled(markup, "#0000ff").length, 1)
+  })
+
+  test("a touching outline stops a colour extending along a side, not at a corner", () => {
+    const { markup } = titleOf(whole(textureOf(16, 16, (x, y) => {
+      if (x >= 8 && y >= 8) return [0, 200, 0]
+      if (x < 8 && y >= 8) return [0, 170, 0]
+      if (x < 8) return [0, 140, 0]
+      return RED
+    })))
+    const [first] = pathsFilled(markup, "#00c800")[0].polygons
+    assert.ok(first.length <= 6, `${first.length} points`)
+  })
+
+  test("faces of the colour of the mesh below join it", () => {
+    const { markup } = titleOf(plain([{ left: 0, right: 64, bottom: 0, top: 64 }], 0x0000ff), plain([{ left: 8, right: 24, bottom: 8, top: 24 }], 0x0000ff), plain([{ left: 32, right: 48, bottom: 32, top: 48 }], 0xff0000))
+    assert.equal(pathsFilled(markup, "#0000ff").length, 1)
+  })
+
+  test("outlines of several words join into one shape", () => {
+    const { markup } = titleOf(plain([{ left: 0, right: 24, bottom: 0, top: 64 }], 0x000000), plain([{ left: 20, right: 44, bottom: 0, top: 64 }], 0x000000), plain([{ left: 40, right: 64, bottom: 0, top: 64 }], 0x000000))
+    assert.equal(pathsFilled(markup, "#000000").length, 1)
+  })
+
+  test("words that do not touch share one shape per colour", () => {
+    const texture = textureOf(8, 8, (x, y) => x >= 2 && x < 6 && y >= 2 && y < 6 ? BLUE : RED)
+    const words = [[2, 18], [24, 40], [46, 62]].map(([left, right]) => meshOf([{ left, right, bottom: 8, top: 56 }], new THREE.MeshBasicMaterial({ map: texture })))
+    const { markup } = titleOf(...words)
+    assert.equal(pathsFilled(markup, "#ff0000").length, 1)
+    assert.equal(pathsFilled(markup, "#0000ff").length, 1)
+  })
+
+  test("words that overlap share a shape when no other colour lands between", () => {
+    const texture = textureOf(8, 8, (x, y) => x >= 2 && x < 6 && y >= 2 && y < 6 ? BLUE : RED)
+    const words = [[2, 34], [30, 62]].map(([left, right]) => meshOf([{ left, right, bottom: 8, top: 56 }], new THREE.MeshBasicMaterial({ map: texture, depthWrite: false })))
+    const { markup } = titleOf(...words)
+    assert.equal(pathsFilled(markup, "#0000ff").length, 1)
+  })
+
+  test("a colour above another one sinks into its earlier shape, cutting what it covered", () => {
+    const texture = textureOf(8, 8, (x, y) => x >= 2 && x < 6 && y >= 2 && y < 6 ? BLUE : RED)
+    const words = [[2, 34], [20, 52]].map(([left, right]) => meshOf([{ left, right, bottom: 8, top: 56 }], new THREE.MeshBasicMaterial({ map: texture, depthWrite: false })))
+    const { markup } = titleOf(...words)
+    assert.equal(pathsFilled(markup, "#0000ff").length, 1)
+    assert.equal(pathsFilled(markup, "#ff0000").length, 1)
+    assert.deepEqual([14, 26, 40, 58].map(x => fillAt(markup, x, 24)), ["#0000ff", "#ff0000", "#0000ff", "#ff0000"])
+  })
+
+  test("outlines and faces of separate lines join", () => {
+    const lines = [[34, 62], [2, 30]].flatMap(([bottom, top]) => [plain([{ left: 0, right: 64, bottom, top }], 0x000000), plain([{ left: 4, right: 60, bottom: bottom + 4, top: top - 4 }], 0xff0000, {}, 1)])
+    const { markup } = titleOf(...lines)
+    assert.equal(pathsFilled(markup, "#000000").length, 1)
+    assert.equal(pathsFilled(markup, "#ff0000").length, 1)
+  })
+
+  test("a loop inside its own colour is left out", () => {
+    const { markup } = titleOf(plain([{ left: 0, right: 64, bottom: 0, top: 64 }, { left: 16, right: 48, bottom: 16, top: 48 }], 0x0000ff))
+    const polygons = pathsFilled(markup, "#0000ff").flatMap(path => path.polygons)
+    assert.equal(polygons.length, 1)
+    assert.equal(polygons[0].length, 4)
+  })
+
+  test("two overlapping loops of a colour keep everything they fill", () => {
+    const { markup } = titleOf(plain([{ left: 0, right: 40, bottom: 0, top: 64 }, { left: 24, right: 64, bottom: 0, top: 64 }], 0x0000ff))
+    assert.deepEqual(boundsOf(pathsFilled(markup, "#0000ff").flatMap(path => path.polygons)), { left: 0, right: 64, top: 0, bottom: 64 })
+  })
+
+  test("identical gradients on separate faces share one definition", () => {
+    const uv = (left, right) => [left / 64, 0, right / 64, 1]
+    const faces = [{ left: 0, right: 24, bottom: 0, top: 64, uv: uv(0, 24) }, { left: 40, right: 64, bottom: 0, top: 64, uv: uv(40, 64) }]
+    const { markup } = titleOf(meshOf(faces, new THREE.MeshBasicMaterial({ map: textureOf(64, 64, (x, y) => [y * 4, 0, 0]) })))
+    assert.equal(gradientsOf(markup).length, 1)
+    assert.equal(pathsOf(markup).length, 1)
+  })
+
+  test("a block extends under a neighbour that only touches an earlier colour close to it", () => {
+    const { markup } = titleOf(whole(textureOf(16, 16, (x, y) => {
+      if (x < 6 && y >= 4 && y < 12) return [0, 180, 0]
+      if (x >= 6 && x < 12 && y >= 4 && y < 12) return [0, 100, 0]
+      return y < 4 && x < 12 ? [0, 190, 0] : [0, 60, 200]
+    })))
+    const [first] = pathsFilled(markup, "#00b400")[0].polygons
+    assert.ok(first.length <= 6, `${first.length} points`)
+  })
+
+  test("a shape a later one covers completely is left out", () => {
+    const { markup } = titleOf(plain([{ left: 16, right: 48, bottom: 16, top: 48 }], 0x0000ff), plain([{ left: 0, right: 64, bottom: 0, top: 64 }], 0xff0000))
+    assert.equal(pathsFilled(markup, "#0000ff").length, 0)
+  })
+
+  test("a shape stays where a later one only partly covers it", () => {
+    const { markup } = titleOf(plain([{ left: 16, right: 48, bottom: 16, top: 48 }], 0x0000ff), plain([{ left: 0, right: 32, bottom: 0, top: 64 }], 0xff0000))
+    assert.equal(boundsOf(pathsFilled(markup, "#0000ff")[0].polygons).right, 48)
+  })
+
+  test("a dithered ramp inside a hard edged block is one gradient, not a shape per colour", () => {
+    const { markup } = titleOf(whole(textureOf(32, 64, (x, y) => x >= 8 && x < 16 && y >= 16 && y < 48 ? [20, 40 + (y - 16) * 2 + x % 2, 80] : RED)))
+    assert.equal(gradientsOf(markup).length, 1)
+    assert.equal(pathsOf(markup).length, 2)
+  })
+
+  test("flat colours a level apart join the more common one", () => {
+    const { markup } = titleOf(whole(textureOf(32, 32, (x, y) => {
+      if (x >= 8 && x < 12 && y >= 8 && y < 16) return [20, 101, 80]
+      return x >= 12 && x < 24 && y >= 8 && y < 16 ? [20, 100, 80] : RED
+    })))
+    assert.ok(!markup.includes("linearGradient"))
+    assert.equal(pathsFilled(markup, "#146450").length, 1)
+    assert.equal(pathsFilled(markup, "#146550").length, 0)
+  })
+
+  test("flat colours further apart than the merge stay apart", () => {
+    const { markup } = titleOf(whole(textureOf(32, 32, (x, y) => {
+      if (x >= 8 && x < 12 && y >= 8 && y < 16) return [20, 110, 80]
+      return x >= 12 && x < 24 && y >= 8 && y < 16 ? [20, 100, 80] : RED
+    })))
+    assert.equal(pathsFilled(markup, "#146450").length, 1)
+    assert.equal(pathsFilled(markup, "#146e50").length, 1)
+  })
+
+  test("a colour only runs under a diagonal neighbour to fill a corner", () => {
+    const { markup } = titleOf(whole(textureOf(16, 16, (x, y) => {
+      if (x >= 2 && x < 6 && y >= 6 && y < 14) return [0, 200, 0]
+      if (x >= 6 && x < 10 && y >= 2 && y < 10) return [0, 170, 0]
+      return RED
+    })))
+    const [first] = pathsFilled(markup, "#00aa00")[0].polygons
+    assert.deepEqual(first.filter(([x]) => x < 24).map(([, y]) => y).sort((a, b) => a - b), [24, 40])
+  })
+
+  test("a lone texel beside a flat colour keeps its own colour", () => {
+    const { markup } = titleOf(whole(textureOf(32, 32, (x, y) => {
+      if (x === 12 && y === 12) return [24, 104, 84]
+      return x >= 8 && x < 16 && y >= 8 && y < 16 ? [20, 100, 80] : RED
+    })))
+    assert.equal(pathsFilled(markup, "#186854").length, 1)
+  })
+
+  test("stepped pixels that do not ramp one way stay pixels", () => {
+    const steps = [0, 2, 0, 2, 0, 2, 0, 2]
+    const { markup } = titleOf(whole(textureOf(64, 64, (x, y) => x >= 16 && x < 32 && y >= 16 && y < 48 ? [20, 100 + steps[y >> 2 & 7], 80] : RED)))
+    assert.ok(!markup.includes("linearGradient"))
+  })
+
+  test("a block of one colour is flat even when it fits along an axis", () => {
+    const { markup } = titleOf(whole(textureOf(32, 32, (x, y) => x >= 8 && x < 24 && y >= 8 && y < 24 ? BLUE : RED)))
+    assert.ok(!markup.includes("linearGradient"))
+  })
+})
+
+describe("vectorTitle letter fronts", () => {
+  const FRONT = { left: 0, top: 0, right: 64, bottom: 64 }
+  const uvOf = (left, right, bottom, top) => [left / 64, bottom / 64, right / 64, top / 64]
+  const SPLIT = [{ left: 0, right: 32, bottom: 0, top: 64, uv: uvOf(0, 32, 0, 64) }, { left: 32, right: 64, bottom: 0, top: 64, uv: uvOf(32, 64, 0, 64) }]
+
+  function split(pixel, panels) {
+    const texture = textureOf(64, 64, pixel)
+    if (panels) texture.userData.panels = panels
+    return titleOf(meshOf(SPLIT, new THREE.MeshBasicMaterial({ map: texture }))).markup
+  }
+
+  const across = (x, y) => y >= 20 && y < 30 && x >= 20 && x < 44 ? RED : BLUE
+
+  test("two rectangles of one front paint a colour crossing them as one island", () => {
+    const red = pathsFilled(split(across, [FRONT]), "#ff0000")
+    assert.equal(red.length, 1)
+    assert.equal(red[0].polygons.length, 1)
+    assert.equal(red[0].polygons[0].length, 4)
+  })
+
+  test("a front needs no extra pieces at the join", () => {
+    assert.equal(pathsOf(split(across, [FRONT])).flatMap(path => path.polygons).length, 2)
+  })
+
+  test("a gap in the front stays a gap", () => {
+    const pixel = (x, y) => x >= 28 && x < 36 && y >= 28 && y < 36 ? [0, 0, 0, 0] : BLUE
+    const [blue] = pathsFilled(split(pixel, [FRONT]), "#0000ff")
+    assert.equal(blue.polygons.length, 2)
+  })
+
+  test("a panel only paints the rectangles it is made of", () => {
+    const uv = (left, right) => uvOf(left, right, 0, 64)
+    const texture = textureOf(64, 64, (x, y) => x >= 24 && x < 40 ? RED : BLUE)
+    texture.userData.panels = [FRONT]
+    const faces = [{ left: 0, right: 24, bottom: 0, top: 64, uv: uv(0, 24) }, { left: 40, right: 64, bottom: 0, top: 64, uv: uv(40, 64) }]
+    const { markup } = titleOf(meshOf(faces, new THREE.MeshBasicMaterial({ map: texture })))
+    assert.equal(pathsFilled(markup, "#ff0000").length, 0)
+    assert.equal(pathsFilled(markup, "#0000ff")[0].polygons.length, 2)
+  })
+
+  test("rectangles of a panel on different planes stay separate", () => {
+    const texture = textureOf(64, 64, () => BLUE)
+    texture.userData.panels = [FRONT]
+    const mesh = meshOf([SPLIT[0], { ...SPLIT[1], left: 40, right: 72 }], new THREE.MeshBasicMaterial({ map: texture }))
+    for (let vertex = 6; vertex < 12; vertex++) mesh.geometry.attributes.position.setZ(vertex, 1)
+    const { markup, width } = titleOf(mesh)
+    assert.equal(boundsOf(pathsFilled(markup, "#0000ff").flatMap(path => path.polygons)).right, width)
+  })
+
+  test("faces outside any front still paint a colour crossing them whole", () => {
+    const red = pathsFilled(split(across, [{ left: 100, top: 100, right: 164, bottom: 164 }]), "#ff0000")
+    assert.deepEqual(boundsOf(red.flatMap(path => path.polygons)), { left: 20, right: 44, top: 20, bottom: 30 })
+  })
+})
+
+describe("seams", () => {
+  test("a seam running round a hole leaves the hole open", () => {
+    const box = (left, top, right, bottom) => [[left, top], [right, top], [right, bottom], [left, bottom]]
+    const outer = [box(0, 0, 48, 8), box(0, 40, 48, 48), box(0, 8, 8, 40), box(40, 8, 48, 40)]
+    const inner = [box(8, 8, 40, 16), box(8, 32, 40, 40), box(8, 16, 16, 32), box(32, 16, 40, 32)]
+    const base = new Map([["#0000ff", outer.concat(inner)], ["#ff0000", [box(48, 0, 64, 48)]]])
+    const entries = entriesOf({ base, layers: [], joins: [], covers: new Map() }, { bleed: 1, output: { brightness: fill => fill === "#ff0000" ? 1 : 0 }, totals: new Map() })
+    const winding = polygons => polygons.reduce((total, polygon) => total + polygon.reduce((sum, [ax, ay], index) => {
+      const [bx, by] = polygon[(index + 1) % polygon.length]
+      if (ay <= 24 && by > 24 && (bx - ax) * (24 - ay) - (24 - ax) * (by - ay) > 0) return sum + 1
+      if (by <= 24 && ay > 24 && (bx - ax) * (24 - ay) - (24 - ax) * (by - ay) < 0) return sum - 1
+      return sum
+    }, 0), 0)
+    assert.ok(entries.every(([, polygons]) => winding(polygons) === 0))
+  })
+})
+
+describe("unionOf", () => {
+  const box = (left, top, right, bottom) => [[left, top], [right, top], [right, bottom], [left, bottom]]
+  const signed = polygon => polygon.reduce((sum, [x, y], index) => sum + x * polygon[(index + 1) % polygon.length][1] - polygon[(index + 1) % polygon.length][0] * y, 0) / 2
+
+  test("traces two overlapping boxes as one outline with their crossing as a corner", () => {
+    const [loop, ...rest] = unionOf([box(0, 0, 100, 100), box(50, 50, 150, 150)])
+    assert.equal(rest.length, 0)
+    assert.equal(loop.length, 8)
+    assert.equal(signed(loop), 17500)
+    assert.ok(loop.some(([x, y]) => x === 100 && y === 50))
+    assert.ok(loop.some(([x, y]) => x === 50 && y === 100))
+  })
+
+  test("removes a fold where a single loop crosses itself", () => {
+    const fold = [[0, 0], [100, 0], [100, 60], [40, 60], [40, 20], [70, 20], [70, 100], [0, 100]]
+    const loops = unionOf([fold])
+    assert.equal(loops.length, 1)
+    assert.ok(loops[0].every(([x, y]) => !(x === 40 && y === 20)))
+    assert.ok(loops[0].every(([x, y]) => !(x === 40 && y === 60)))
+  })
+
+  test("drops a box inside another", () => {
+    assert.deepEqual(unionOf([box(0, 0, 100, 100), box(20, 20, 40, 40)]).map(loop => loop.length), [4])
+  })
+
+  test("keeps a hole", () => {
+    const loops = unionOf([box(0, 0, 100, 100), box(20, 20, 40, 40).toReversed()])
+    assert.deepEqual(loops.map(signed).sort((a, b) => a - b), [-400, 10000])
+  })
+
+  test("joins boxes that share a side", () => {
+    assert.deepEqual(unionOf([box(0, 0, 50, 100), box(50, 0, 100, 100)]).map(loop => loop.length), [4])
+  })
+
+  test("leaves separate boxes alone", () => {
+    assert.equal(unionOf([box(0, 0, 100, 100), box(500, 500, 600, 600)]).length, 2)
+  })
+})
+
+describe("mergedByFill", () => {
+  const box = (left, top, right, bottom) => [[left, top], [right, top], [right, bottom], [left, bottom]]
+
+  test("joins a colour across shapes it does not overlap", () => {
+    const merged = mergedByFill([["red", [box(0, 0, 10, 10)]], ["blue", [box(20, 0, 30, 10)]], ["red", [box(40, 0, 50, 10)]]])
+    assert.deepEqual(merged.map(([fill, polygons]) => [fill, polygons.length]).sort(), [["blue", 1], ["red", 2]])
+  })
+
+  test("keeps a shape above one it overlaps by a strip with its sides lined up", () => {
+    const entries = [["red", [box(0, 0, 10, 12)]], ["blue", [box(0, 10, 10, 20)]], ["red", [box(0, 18, 10, 30)]]]
+    assert.deepEqual(mergedByFill(entries).map(([fill]) => fill), ["red", "blue", "red"])
+  })
+
+  test("keeps a shape above one that exactly matches it", () => {
+    const entries = [["red", [box(0, 0, 10, 10)]], ["blue", [box(0, 0, 10, 10)]], ["red", [box(0, 0, 10, 10)]]]
+    assert.deepEqual(mergedByFill(entries).map(([fill]) => fill), ["red", "blue", "red"])
+  })
+
+  test("stacks new colours by how common they are, so a later overlap still joins", () => {
+    const totals = new Map([["red", 100], ["blue", 50]])
+    const entries = [["blue", [box(0, 0, 10, 10)]], ["red", [box(20, 0, 30, 10)]], ["red", [box(40, 0, 50, 10)]], ["blue", [box(40, 0, 50, 10)]]]
+    assert.deepEqual(mergedByFill(entries, totals).map(([fill]) => fill), ["red", "blue"])
+  })
+
+  test("moves a colour up to join its later shape when that one has to stay on top", () => {
+    const entries = [["red", [box(0, 0, 10, 10)]], ["blue", [box(20, 0, 30, 10)]], ["red", [box(20, 0, 30, 10)]]]
+    assert.deepEqual(mergedByFill(entries).map(([fill, polygons]) => [fill, polygons.length]), [["blue", 1], ["red", 2]])
+  })
+
+  test("lets shapes that only touch join", () => {
+    const merged = mergedByFill([["red", [box(0, 0, 10, 10)]], ["blue", [box(10, 0, 20, 10)]], ["red", [box(20, 0, 30, 10)]]])
+    assert.deepEqual(merged.map(([fill]) => fill).sort(), ["blue", "red"])
+  })
+})
+
+describe("vectorTitle joins", () => {
+  const LEFT = { left: 0, right: 32, bottom: 0, top: 64, uv: [0, 0, 0.5, 1] }
+  const RIGHT = { left: 32, right: 64, bottom: 0, top: 64, uv: [0.5, 0, 1, 1] }
+
+  function titleOfTwo(pixel) {
+    return titleOf(meshOf([LEFT, RIGHT], new THREE.MeshBasicMaterial({ map: textureOf(16, 16, pixel) })))
+  }
+
+  function stripe(left, right) {
+    return (x, y) => y >= 6 && y < 10 ? x < 8 ? left : right : RED
+  }
+
+  test("the darker colour runs a little under the seam between two colours", () => {
+    const { markup } = titleOfTwo(x => x < 8 ? RED : GREEN)
+    assert.ok(!markup.includes("clipPath") && !markup.includes("stroke"))
+    const fills = pathsOf(markup).map(path => path.fill)
+    assert.ok(fills.indexOf("#ff0000") < fills.indexOf("#00ff00"))
+    const { right } = boundsOf(pathsFilled(markup, "#ff0000").flatMap(path => path.polygons))
+    assert.ok(right > 32 && right < 32.2, `the red reaches ${right}`)
+  })
+
+  test("faces of the same colour need nothing under their seam", () => {
+    const paths = pathsOf(titleOfTwo(() => RED).markup)
+    assert.equal(paths.length, 1)
+    assert.deepEqual(boundsOf(paths[0].polygons), { left: 0, right: 64, top: 0, bottom: 64 })
+  })
+
+  test("faces with a gap between them need nothing under it", () => {
+    const mesh = meshOf([{ ...LEFT, right: 30 }, { ...RIGHT, left: 34 }], new THREE.MeshBasicMaterial({ map: textureOf(16, 16, x => x < 8 ? RED : GREEN) }))
+    assert.equal(boundsOf(pathsFilled(titleOf(mesh).markup, "#ff0000").flatMap(path => path.polygons)).right, 30)
+  })
+
+  test("a stripe running across a seam is bridged from both sides", () => {
+    const blue = polygonBounds(titleOfTwo(stripe(BLUE, BLUE)).markup, "#0000ff")
+    for (const x of [28.5, 32, 35.5]) assert.ok(blue.some(box => box.left <= x && box.right >= x && box.top <= 25 && box.bottom >= 39), `nothing covers the seam at ${x}`)
+  })
+
+  test("touching shapes of one colour join into one island", () => {
+    const mesh = plain([{ left: 0, right: 10, bottom: 0, top: 10 }, { left: 10, right: 20, bottom: 2, top: 8 }, { left: 40, right: 50, bottom: 0, top: 10 }], 0xff0000)
+    const [{ polygons }] = pathsOf(titleOf(mesh).markup)
+    assert.deepEqual(polygons.map(polygon => polygon.length).sort(), [4, 8])
+  })
+
+  test("a stripe ending at a plain neighbour is covered back by that neighbour", () => {
+    const { markup } = titleOfTwo((x, y) => x < 8 ? y >= 6 && y < 10 ? BLUE : RED : GREEN)
+    assert.deepEqual([30, 31.5, 32.5, 35].map(x => fillAt(markup, x, 32)), ["#0000ff", "#0000ff", "#00ff00", "#00ff00"])
+  })
+
+  test("stripes of different colours overlap under the later face", () => {
+    const { markup } = titleOfTwo(stripe(BLUE, YELLOW))
+    const paths = pathsOf(markup)
+    assert.ok(polygonBounds(markup, "#0000ff").some(box => box.left === 0 && box.right === 36 && box.top === 24 && box.bottom === 40), "the earlier stripe runs under")
+    for (const box of polygonBounds(markup, "#ffff00")) assert.ok(box.left >= 32, `yellow reaches ${box.left}`)
+    const lastBlue = paths.findLastIndex(path => path.fill === "#0000ff")
+    const firstYellow = paths.findIndex(path => path.fill === "#ffff00")
+    assert.ok(firstYellow > lastBlue, "the later stripe paints on top")
+  })
+})
+
+describe("composeVector", () => {
+  const TITLE = { width: 1000, height: 500, markup: "<path/>" }
+
+  function placement(svg) {
+    const [, x, y, scale] = svg.match(/<g transform="translate\((\S+) (\S+)\) scale\((\S+)\)">/)
+    return [x, y, scale].map(Number)
+  }
+
+  function sizeOf(svg) {
+    const [, width, height, viewWidth, viewHeight] = svg.match(/<svg xmlns="http:\/\/www.w3.org\/2000\/svg" width="(\d+)" height="(\d+)" viewBox="0 0 (\d+) (\d+)">/)
+    assert.deepEqual([width, height], [viewWidth, viewHeight])
+    return [Number(width), Number(height)]
+  }
+
+  test("declares the xlink namespace only when the title uses it", () => {
+    assert.ok(!composeVector(TITLE, { tab: "normal", padding: 0 }).includes("xmlns:xlink"))
+    assert.ok(composeVector({ ...TITLE, markup: '<linearGradient id="g1" xlink:href="#g0"/>' }, { tab: "normal", padding: 0 }).includes('xmlns:xlink="http://www.w3.org/1999/xlink"'))
+  })
+
+  test("normal without padding is the title at full size", () => {
+    const svg = composeVector(TITLE, { tab: "normal", padding: 0 })
+    assert.deepEqual(sizeOf(svg), [1000, 500])
+    assert.ok(!svg.includes("<g transform"))
+    assert.ok(svg.includes("<path/>"))
+    assert.ok(!svg.includes("<rect"))
+  })
+
+  test("normal padding keeps the longest side", () => {
+    const svg = composeVector(TITLE, { tab: "normal", padding: 10 })
+    assert.deepEqual(sizeOf(svg), [1000, 510])
+    assert.deepEqual(placement(svg), [10, 10, 0.98])
+  })
+
+  test("normal padding is limited to what the title can spare", () => {
+    const svg = composeVector({ width: 100, height: 100, markup: "" }, { tab: "normal", padding: 1000 })
+    assert.deepEqual(sizeOf(svg), [100, 100])
+    assert.deepEqual(placement(svg), [49, 49, 0.02])
+  })
+
+  test("square centres the title", () => {
+    const svg = composeVector(TITLE, { tab: "square", padding: 0 })
+    assert.deepEqual(sizeOf(svg), [1000, 1000])
+    assert.deepEqual(placement(svg), [0, 250, 1])
+  })
+
+  test("custom fits the title inside the size", () => {
+    const svg = composeVector(TITLE, { tab: "custom", width: 800, height: 800, padding: 0 })
+    assert.deepEqual(sizeOf(svg), [800, 800])
+    assert.deepEqual(placement(svg), [0, 200, 0.8])
+  })
+
+  test("custom padding insets the title", () => {
+    assert.deepEqual(placement(composeVector(TITLE, { tab: "custom", width: 800, height: 800, padding: 50 })), [50, 225, 0.7])
+  })
+
+  test("custom padding is limited by the shortest side", () => {
+    assert.deepEqual(placement(composeVector(TITLE, { tab: "custom", width: 100, height: 50, padding: 1000 })), [48, 24, 0.004])
+  })
+
+  test("a background fills the output behind the title", () => {
+    const svg = composeVector(TITLE, { tab: "normal", padding: 0, backgroundEnabled: true, backgroundAngle: 0, backgroundStops: [{ colour: "#78b8ff", position: 0 }], backgroundSmooth: true })
+    assert.match(svg, /<rect width="1000" height="500" fill="url\(#background\)"\/>/)
+    assert.match(svg, /<linearGradient id="background" gradientUnits="userSpaceOnUse" x1="500" y1="0" x2="500" y2="500"><stop offset="0" stop-color="#78b8ff"\/><\/linearGradient>/)
+    assert.ok(svg.indexOf("<rect") < svg.indexOf("<path/>"))
+  })
+
+  test("the background angle turns the gradient line", () => {
+    const svg = composeVector(TITLE, { tab: "normal", padding: 0, backgroundEnabled: true, backgroundAngle: 90, backgroundStops: [{ colour: "#78b8ff", position: 0 }], backgroundSmooth: true })
+    assert.match(svg, /x1="1000" y1="250" x2="0" y2="250"/)
+  })
+
+  test("unsmoothed background stops stay hard", () => {
+    const svg = composeVector(TITLE, { tab: "normal", padding: 0, backgroundEnabled: true, backgroundAngle: 0, backgroundStops: [{ colour: "#ff0000", position: 0 }, { colour: "#0000ff", position: 50 }], backgroundSmooth: false })
+    const stops = Array.from(svg.matchAll(/<stop offset="([^"]+)" stop-color="([^"]+)"\/>/g), ([, offset, colour]) => [offset, colour])
+    assert.deepEqual(stops, [["0", "#ff0000"], ["0.5", "#ff0000"], ["0.5", "#0000ff"], ["1", "#0000ff"]])
+  })
+})

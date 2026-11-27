@@ -1,0 +1,10 @@
+{
+  "textures": {
+    "flat": {},
+    "cracked": {
+      "authors": ["Logan2020"],
+      "density": 3
+    }
+  },
+  "overlays": {}
+}

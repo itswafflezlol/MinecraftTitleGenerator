@@ -1,0 +1,361 @@
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--font-base);
+  line-height: 1.4;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-head);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--font-xl);
+  font-weight: 700;
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--font-md);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.flow > h3:not(:first-child) {
+  margin-top: 10px;
+}
+
+.flow > h3 + .hint {
+  margin-top: -6px;
+}
+
+.hint {
+  font-size: var(--font-sm);
+  color: var(--faint);
+}
+
+p.hint {
+  margin: 0;
+  font-size: var(--font-md);
+  line-height: 1.45;
+}
+
+.hint.bad {
+  color: var(--danger);
+}
+
+.hint.warn {
+  color: var(--warn);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field > .number-input {
+  width: 100%;
+}
+
+.label {
+  font-size: var(--font-md);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+input[type="text"],
+input[type="number"],
+textarea {
+  font-family: inherit;
+  font-size: var(--font-base);
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid transparent;
+  transition: border-color var(--duration), background var(--duration);
+}
+
+input[type="text"] {
+  width: 100%;
+  min-height: var(--control);
+  padding: 0 12px;
+}
+
+input[type="number"] {
+  width: 72px;
+  min-height: var(--control);
+  padding: 0 10px;
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+input[type="text"]:hover:not(:disabled),
+input[type="number"]:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  background: var(--card-hover);
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--field);
+}
+
+input:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--faint);
+}
+
+input[type="file"] {
+  display: none;
+}
+
+.card,
+.layer,
+.head,
+.grip,
+.track,
+.label {
+  user-select: none;
+}
+
+.grip {
+  display: flex;
+  align-items: center;
+  color: var(--faint);
+  cursor: grab;
+  touch-action: none;
+}
+
+.grip:hover {
+  color: var(--text);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.row > input[type="text"],
+.input-row > input[type="text"],
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.input-row > button,
+.input-row > .button,
+.input-row > input {
+  height: auto;
+}
+
+.input-row > .icon-only {
+  flex: none;
+}
+
+.input-row > span {
+  display: flex;
+  align-items: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--duration), border-color var(--duration), color var(--duration);
+}
+
+.card:hover {
+  background: var(--card-hover);
+}
+
+.card.selected {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.card.faded {
+  opacity: 0.45;
+}
+
+.card-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.card-row.small {
+  gap: 8px;
+  padding: 6px;
+}
+
+.picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.picture img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.scroll {
+  overflow-y: auto;
+  margin-right: -6px;
+  padding-right: 6px;
+}
+
+.pick {
+  /* 42px is the Panel.vue header: 28px tall plus its 14px margin */
+  max-height: max(520px, calc(100cqh - 42px - 2 * var(--group-padding) - var(--disclaimer-height, 0px)));
+  container-type: inline-size;
+}
+
+:where(.pick) > .scroll {
+  flex: 0 1 auto;
+  align-content: start;
+}
+
+.pick.peek {
+  max-height: max(420px, calc(100cqh - 42px - 2 * var(--group-padding) - 120px - var(--disclaimer-height, 0px)));
+}
+
+.pick > .scroll {
+  --thumb-ratio: 132 / 288;
+  --row: calc(((100cqw - 16px) / 3 - 16px) * var(--thumb-ratio) + 39px);
+}
+
+.pick > .patterns {
+  --thumb-ratio: 1 / 2;
+}
+
+.pick > .variants {
+  --shown: min(var(--rows), 3);
+  flex: 0 1000 auto;
+  min-height: calc(var(--shown) * var(--row) + (var(--shown) - 1) * 8px);
+}
+
+.pick > .kept {
+  min-height: calc(var(--least) * var(--row) + (var(--least) - 1) * 8px);
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.dialog-body p {
+  margin: 0;
+  font-size: var(--font-md);
+}
+
+.dialog-body .label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.toast {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 6px 10px;
+  font-size: var(--font-md);
+  background: var(--card);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--line-strong);
+}
+
+@media (max-width: 800px) {
+  input[type="text"],
+  input[type="number"] {
+    font-size: 16px;
+  }
+}
+

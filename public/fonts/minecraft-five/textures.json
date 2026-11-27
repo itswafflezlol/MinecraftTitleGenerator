@@ -1,0 +1,17 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["Ewan Howell"]
+    },
+    "edition": {
+      "type": "strip",
+      "overlays": [
+        { "overlay": "highlights_bottom", "blend": "source-over", "colours": ["#fff9f7"], "opacity": 61 }
+      ],
+      "basedOn": "minecraft-five-bold.edition"
+    }
+  },
+  "overlays": {},
+  "primary": "edition",
+  "secondary": "edition"
+}

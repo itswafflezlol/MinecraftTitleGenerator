@@ -1,0 +1,105 @@
+a {
+  color: var(--accent);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 92px 16px 64px;
+}
+
+.intro h1 {
+  margin: 4px 0 8px;
+  font-size: 28px;
+}
+
+.intro p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.intro a.hint {
+  text-decoration: none;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.required {
+  color: var(--danger);
+}
+
+.sign-in {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.details dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: var(--font-md);
+}
+
+.details dt {
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.details dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--line-strong);
+}
+
+.notes {
+  margin: 12px 0 0;
+  padding: 2px 0 2px 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  border-left: 3px solid var(--line-strong);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.actions > .primary,
+.actions > .primary + :last-child,
+.actions > :only-child {
+  grid-column: 1 / -1;
+}

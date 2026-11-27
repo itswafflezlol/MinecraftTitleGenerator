@@ -1,0 +1,159 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["xllifi"]
+    },
+    "cracked": {
+      "authors": ["xllifi"],
+      "basedOn": "minecraft-ten.cracked",
+      "density": 3,
+      "variants": {
+        "cracked_old": {
+          "authors": ["Yozhenka"],
+          "basedOn": "minecraft-ten.cracked_old",
+          "density": 4
+        }
+      }
+    },
+    "fired": {
+      "authors": ["B1tseK", "Ewan Howell"],
+      "basedOn": "minecraft-ten.fired",
+      "border": "#021935"
+    },
+    "bevelled_gold": {
+      "authors": ["jackeyrolz"],
+      "basedOn": "minecraft-ten.bevelled_gold",
+      "density": 4,
+      "border": "#3f0f0f"
+    },
+    "pixel": {
+      "authors": ["Sawiq"],
+      "basedOn": "minecraft-ten.pixel"
+    },
+    "neon_glow": {
+      "category": "Neon",
+      "authors": ["MCAlexisYT"],
+      "basedOn": "minecraft-ten.neon_glow",
+      "border": "#18041a",
+      "variants": {
+        "neon": {}
+      }
+    },
+    "atmosphere": {
+      "authors": ["jackeyrolz"],
+      "basedOn": "strips.minecraft-ten.atmosphere",
+      "border": "#36005d"
+    },
+    "pride": {
+      "type": "strip",
+      "authors": ["Yozhenka"],
+      "basedOn": "strips.default.pride",
+      "variants": {
+        "aroace": {},
+        "aromantic": {},
+        "asexual": {},
+        "bisexual": {},
+        "enby": {},
+        "femboy": {
+          "basedOn": "strips.default.femboy"
+        },
+        "fluid": {},
+        "gay": {},
+        "intersex": {
+          "type": "sheet"
+        },
+        "lesbian": {},
+        "pansexual": {},
+        "trans": {},
+        "transfeminine": {
+          "basedOn": "strips.default.transfeminine"
+        },
+        "transmasculine": {
+          "basedOn": "strips.default.transmasculine"
+        }
+      }
+    },
+    "oak_planks": {
+      "type": "strip",
+      "category": "Planks",
+      "authors": ["B1tseK"],
+      "basedOn": "strips.minecraft-ten.oak_planks",
+      "border": "#322414",
+      "variants": {
+        "spruce_planks": {
+          "border": "#322618"
+        },
+        "birch_planks": {
+          "border": "#4a4129"
+        },
+        "jungle_planks": {
+          "border": "#362314"
+        },
+        "acacia_planks": {
+          "border": "#4c220d"
+        },
+        "dark_oak_planks": {
+          "border": "#1e1105"
+        },
+        "mangrove_planks": {
+          "border": "#301011"
+        },
+        "cherry_planks": {
+          "border": "#704945"
+        },
+        "bamboo_planks": {
+          "border": "#4a4129"
+        },
+        "crimson_planks": {
+          "border": "#260414"
+        },
+        "warped_planks": {
+          "border": "#072825"
+        },
+        "pale_oak_planks": {
+          "basedOn": "strips.minecraft-ten.pale_oak_planks",
+          "border": "#3d3838"
+        }
+      }
+    },
+    "bubbles": {
+      "authors": ["B1tseK"],
+      "basedOn": "minecraft-ten.bubbles",
+      "border": "#1d0e46"
+    },
+    "flat_coloured": {
+      "type": "strip",
+      "name": "Flat (Coloured)",
+      "authors": ["Ewan Howell"]
+    },
+    "lagoona": {
+      "basedOn": "strips.minecraft-ten.lagoona",
+      "border": "#0a2b6b"
+    },
+    "gurgles": {
+      "basedOn": "strips.minecraft-ten.gurgles",
+      "border": "#300b00"
+    },
+    "enderman": {
+      "type": "strip",
+      "basedOn": "strips.minecraft-ten.enderman",
+      "snap": 4
+    }
+  },
+  "overlays": {
+    "glass": {
+      "basedOn": "minecraft-ten.glass"
+    },
+    "glass_old": {
+      "name": "Glass (Old)",
+      "basedOn": "minecraft-ten.glass_old"
+    },
+    "glass_tempered": {
+      "name": "Glass (Tempered)",
+      "basedOn": "minecraft-ten.glass_tempered",
+      "palette": ["#ffffff", "#ceddec"]
+    }
+  },
+  "primary": "cracked",
+  "secondary": "fired"
+}

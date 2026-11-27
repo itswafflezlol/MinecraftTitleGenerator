@@ -1,0 +1,63 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["Ewan Howell"]
+    },
+    "diamond": {
+      "authors": ["Ewan Howell"]
+    },
+    "achievement": {
+      "authors": ["B1tseK"]
+    },
+    "chambered": {
+      "authors": ["blank3times"],
+      "border": "#020202",
+      "variants": {
+        "chambered_panel": {
+          "border": "#584528"
+        }
+      }
+    },
+    "oled": {
+      "name": "OLED",
+      "authors": ["Ewan Howell"]
+    },
+    "map": {
+      "authors": ["B1tseK"],
+      "border": "#322519"
+    },
+    "shields": {
+      "authors": ["Doharbdjr"],
+      "border": "#86899e"
+    },
+    "lightness": {
+      "authors": ["Doharbdjr"],
+      "border": "#edffef"
+    },
+    "menu_button": {
+      "authors": ["B1tseK"]
+    },
+    "hotbar": {
+      "authors": ["B1tseK"]
+    }
+  },
+  "overlays": {
+    "highlights_bottom": {
+      "name": "Bottom Highlight",
+      "authors": ["Ewan Howell"]
+    },
+    "highlights_top": {
+      "name": "Top Highlight",
+      "authors": ["Ewan Howell"]
+    },
+    "shadow": {
+      "default": {
+        "colours": ["#000000"]
+      },
+      "authors": ["Ewan Howell"]
+    },
+    "outline": {
+      "authors": ["Ewan Howell"]
+    }
+  }
+}

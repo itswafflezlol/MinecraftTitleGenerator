@@ -1,0 +1,94 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["Ewan Howell"]
+    },
+    "red": {
+      "authors": ["Ewan Howell"],
+      "variants": {
+        "yellow": {},
+        "poisoned": {
+          "authors": ["B1tseK"]
+        },
+        "withered": {
+          "authors": ["B1tseK"]
+        },
+        "frozen": {
+          "authors": ["B1tseK"]
+        },
+        "heartless": {
+          "authors": ["B1tseK"]
+        },
+        "vehicle": {
+          "authors": ["B1tseK"]
+        }
+      }
+    },
+    "hardcore": {
+      "authors": ["Ewan Howell"],
+      "variants": {
+        "yellow_hardcore": {
+          "authors": ["B1tseK"]
+        },
+        "poisoned_hardcore": {
+          "authors": ["B1tseK"]
+        },
+        "withered_hardcore": {
+          "authors": ["B1tseK"]
+        },
+        "frozen_hardcore": {
+          "authors": ["B1tseK"]
+        },
+        "heartless_hardcore": {
+          "authors": ["B1tseK"]
+        },
+        "vehicle_hardcore": {
+          "authors": ["B1tseK"]
+        }
+      }
+    },
+    "sea_heart": {
+      "authors": ["B1tseK"],
+      "variants": {
+        "sea_heart_hardcore": {}
+      }
+    },
+    "mineimator": {
+      "authors": ["Ewan Howell", "B1tseK"],
+      "variants": {
+        "mineimator_hardcore": {}
+      },
+      "border": "#121833"
+    },
+    "neon": {
+      "authors": ["Ewan Howell", "B1tseK"],
+      "variants": {
+        "neon_hardcore": {}
+      },
+      "border": "#18041a"
+    },
+    "bedrock_button_unpressed": {
+      "authors": ["Klayv", "B1tseK"],
+      "variants": {
+        "bedrock_button_unpressed_hardcore": {},
+        "bedrock_button": {},
+        "bedrock_button_hardcore": {}
+      },
+      "border": "#1e1e1f"
+    }
+  },
+  "overlays": {
+    "highlights_bottom": {
+      "name": "Highlights (Bottom)",
+      "authors": ["Ewan Howell"]
+    },
+    "highlights_top": {
+      "name": "Highlights (Top)",
+      "authors": ["Ewan Howell"]
+    },
+    "hardcore_shadow": {
+      "name": "Shadow (Hardcore)",
+      "authors": ["B1tseK"]
+    }
+  }
+}

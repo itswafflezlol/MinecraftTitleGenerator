@@ -1,0 +1,281 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["Ewan Howell"]
+    },
+    "cracked": {
+      "authors": ["ShrimpSnail", "Ewan Howell", "MrBrose"],
+      "density": 3,
+      "variants": {
+        "cracked_left": {
+          "density": 3
+        },
+        "cracked_right": {
+          "density": 3
+        },
+        "cracked_old": {
+          "authors": ["Yanuar Mohendra", "MrBrose", "ShrimpSnail"],
+          "density": 4
+        },
+        "cracked_old_pixelated": {
+          "name": "Cracked Old (Pixelated)",
+          "authors": ["Yanuar Mohendra", "ShrimpSnail"]
+        }
+      }
+    },
+    "bevelled_gold": {
+      "authors": ["CL697", "ShrimpSnail"],
+      "density": 4,
+      "border": "#3f0f0f"
+    },
+    "mangrove": {
+      "overlays": [
+        { "overlay": "highlights_top", "blend": "overlay", "colours": ["#f5f3ef"], "opacity": 69 }
+      ],
+      "name": "Mangrove (Wild Update)",
+      "authors": ["Narrator2", "TheAnnoying"]
+    },
+    "neon_glow": {
+      "category": "Neon",
+      "authors": ["Ewan Howell"],
+      "border": "#18041a",
+      "variants": {
+        "neon": {}
+      }
+    },
+    "grass": {
+      "type": "strip",
+      "strip": "minecraft-ten",
+      "variants": {
+        "flowers": {
+          "type": "sheet",
+          "authors": ["0Szysza"],
+          "border": "#2b040c"
+        },
+        "grass_side_flowers": {
+          "type": "sheet",
+          "overlays": [],
+          "authors": ["0Szysza"],
+          "basedOn": "grass_side",
+          "border": "#2b040c"
+        }
+      }
+    },
+    "bubbles": {
+      "authors": ["7px"],
+      "border": "#1d0e46"
+    },
+    "dunes": {
+      "authors": ["Ewan Howell"],
+      "density": 4,
+      "border": "#5d2b1b"
+    },
+    "inner_shadow": {
+      "authors": ["justwilly"],
+      "density": 4
+    },
+    "smooth_bevelled": {
+      "authors": ["justwilly"],
+      "density": 4
+    },
+    "copper": {
+      "authors": ["Ewan Howell"],
+      "border": "#311b15",
+      "variants": {
+        "oxidised_copper": {
+          "border": "#1e231b"
+        },
+        "oxidising_copper": {
+          "border": "#281f18"
+        }
+      }
+    },
+    "cake": {
+      "authors": ["Magminer"],
+      "density": 2,
+      "border": "#261212",
+      "variants": {
+        "cake_no_drops": {
+          "name": "Cake (No Drops)",
+          "density": 2
+        },
+        "cake_plain": {
+          "name": "Cake (Plain)",
+          "density": 2
+        },
+        "cake_minecraft": {
+          "name": "Cake (Minecraft)",
+          "authors": ["Ewan Howell", "0Szysza"],
+          "density": 2,
+          "border": "#291711"
+        }
+      }
+    },
+    "fired": {
+      "overlays": [
+        { "overlay": "outline_fade_inverted", "blend": "overlay", "opacity": 80 }
+      ],
+      "edgeOverlays": [
+        {
+          "overlay": "edge_outline_fade",
+          "blend": "overlay",
+          "opacity": 46
+        }
+      ],
+      "authors": ["FloideN"],
+      "border": "#021935"
+    },
+    "pixel": {
+      "authors": ["MrBrose"]
+    },
+    "ice": {
+      "authors": ["Feby Kah", "Ewan Howell"],
+      "border": "#1a112c"
+    },
+    "midnight": {
+      "authors": ["Ninjaabdullah"]
+    },
+    "create": {
+      "name": "Create Mod",
+      "authors": ["FeDoT_Dev"],
+      "border": "#37041e"
+    },
+    "pride": {
+      "type": "strip",
+      "strip": "default",
+      "variants": {
+        "intersex": {
+          "type": "sheet"
+        }
+      }
+    },
+    "netherite": {
+      "type": "strip",
+      "strip": "default",
+      "variants": {
+        "gilded_netherite": {
+          "type": "sheet",
+          "overlays": [],
+          "authors": ["Dragonslayr15001"],
+          "border": "#221e21"
+        }
+      }
+    },
+    "simplacity": {
+      "authors": ["ShinyDragon96", "ShiNeaL"]
+    },
+    "trails_and_tales": {
+      "authors": ["Abe"]
+    },
+    "earth": {
+      "authors": ["HARYA_"],
+      "density": 4
+    },
+    "haunted": {
+      "authors": ["Ninjaabdullah"],
+      "border": "#00021f"
+    },
+    "iron_block": {
+      "authors": ["Andre_601"]
+    },
+    "crystal": {
+      "name": "Crystal (Caves & Cliffs)",
+      "authors": ["blank3times"]
+    },
+    "end_crystal": {
+      "authors": ["blank3times"]
+    },
+    "barrel": {
+      "authors": ["Klayv"],
+      "border": "#120b06"
+    },
+    "bamboo": {
+      "authors": ["Klayv"],
+      "border": "#121503",
+      "variants": {
+        "stripped_bamboo": {}
+      }
+    },
+    "create_andesite_casing": {
+      "name": "Andesite Casing",
+      "category": "Create Casing",
+      "authors": ["MoonArts"],
+      "variants": {
+        "create_brass_casing": {
+          "name": "Brass Casing"
+        },
+        "create_copper_casing": {
+          "name": "Copper Casing"
+        },
+        "create_train_casing": {
+          "name": "Train Casing"
+        }
+      }
+    },
+    "sunset": {
+      "authors": ["Ewan Howell"],
+      "border": "#150b2d"
+    }
+  },
+  "overlays": {
+    "bevel": {
+      "authors": ["Ewan Howell"],
+      "density": 4,
+      "palette": ["#626262", "#6e6e6e", "#e7e7e7", "#d0d0d0", "#a4a4a4"]
+    },
+    "cracks": {
+      "default": {
+        "blend": "multiply",
+        "colours": ["#000000"],
+        "opacity": 50
+      },
+      "authors": ["Ewan Howell"]
+    },
+    "tiles": {
+      "default": {
+        "blend": "multiply",
+        "colours": ["#000000"],
+        "opacity": 50
+      },
+      "authors": ["0Szysza"]
+    },
+    "bevel_highlight_bottom": {
+      "name": "Bottom Bevel Highlight",
+      "authors": ["FloideN"],
+      "density": 4,
+      "palette": ["#d0d0d0", "#aaaaaa", "#bfbfbf"]
+    },
+    "bevel_highlight_top": {
+      "name": "Top Bevel Highlight",
+      "authors": ["FloideN"],
+      "density": 4,
+      "palette": ["#e7e7e7", "#a4a4a4"]
+    },
+    "texture_highlight_1": {
+      "name": "Texture Highlight",
+      "authors": ["FloideN"]
+    },
+    "texture_highlight_2": {
+      "name": "Texture Highlight (Offset)",
+      "authors": ["FloideN"]
+    },
+    "cartoon": {
+      "authors": ["Gyak"],
+      "density": 4
+    },
+    "glass": {
+      "authors": ["B1tseK"]
+    },
+    "glass_old": {
+      "name": "Glass (Old)",
+      "authors": ["B1tseK"]
+    },
+    "glass_tempered": {
+      "name": "Glass (Tempered)",
+      "authors": ["B1tseK"],
+      "palette": ["#ffffff", "#ceddec"]
+    }
+  },
+  "primary": "cracked",
+  "secondary": "gradient"
+}

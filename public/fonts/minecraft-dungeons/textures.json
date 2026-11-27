@@ -1,0 +1,35 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["ShrimpSnail", "Ewan Howell"]
+    },
+    "gradient": {
+      "type": "strip",
+      "overlays": [
+        { "overlay": "highlights_bottom", "blend": "screen", "colours": ["#00f162"], "opacity": 73 }
+      ],
+      "basedOn": "strips.default.gradient",
+      "variants": {
+        "gradient_prerelease": {
+          "overlays": [
+            { "overlay": "highlights_bottom", "blend": "source-over", "colours": ["#fcff87"], "opacity": 82 }
+          ],
+          "name": "Gradient (Early)",
+          "authors": ["blank3times"],
+          "border": "#581018"
+        }
+      }
+    },
+    "neon_glow": {
+      "category": "Neon",
+      "basedOn": "minecraft-ten.neon_glow",
+      "border": "#18041a",
+      "variants": {
+        "neon": {}
+      }
+    }
+  },
+  "overlays": {},
+  "primary": "gradient",
+  "secondary": "fruit"
+}

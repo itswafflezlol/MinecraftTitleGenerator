@@ -1,0 +1,40 @@
+<script setup>
+  import ToggleSwitch from "./ToggleSwitch.vue"
+
+  defineProps({
+    label: { type: String, required: true },
+    hint: { type: String, default: "" }
+  })
+
+  defineEmits(["change"])
+
+  const value = defineModel({ type: Boolean, required: true })
+</script>
+
+<template>
+  <label class="toggle">
+    <span class="text">
+      <span class="label">{{ label }}</span>
+      <span v-if="hint" class="hint">{{ hint }}</span>
+    </span>
+    <ToggleSwitch v-model="value" @change="$emit('change')" />
+  </label>
+</template>
+
+<style scoped>
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--control);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+</style>

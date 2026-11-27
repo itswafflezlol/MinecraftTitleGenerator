@@ -1,0 +1,47 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["Ewan Howell"]
+    },
+    "marketplace": {
+      "authors": ["Ewan Howell"]
+    },
+    "realms": {
+      "authors": ["blank3times"]
+    },
+    "neon_glow": {
+      "category": "Neon",
+      "authors": ["MCAlexisYT"],
+      "basedOn": "minecraft-ten.neon_glow",
+      "variants": {
+        "neon": {}
+      }
+    },
+    "mob_vote_icon": {
+      "authors": ["B1tseK"],
+      "variants": {
+        "mob_vote_icon_gradient": {},
+        "discord": {
+          "authors": ["Aurora_123_"]
+        },
+        "mint_and_black": {
+          "authors": ["Aurora_123_"]
+        },
+        "pink_and_black": {
+          "authors": ["Aurora_123_"]
+        },
+        "white_and_black": {
+          "authors": ["Aurora_123_"]
+        },
+        "white_and_red": {
+          "authors": ["Aurora_123_"]
+        }
+      }
+    },
+    "gold": {
+      "authors": ["Patrow1"]
+    }
+  },
+  "primary": "marketplace",
+  "secondary": "realms"
+}

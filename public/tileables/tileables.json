@@ -1,0 +1,21 @@
+{
+  "checkerboard": {
+    "authors": ["Ewan Howell"],
+    "path": "patterns"
+  },
+  "diagonal_up": {
+    "category": "Diagonal",
+    "authors": ["Ewan Howell"],
+    "path": "patterns",
+    "variants": {
+      "diagonal_down": {}
+    }
+  },
+  "twisted_wood": {
+    "authors": ["CCCode"],
+    "path": "dokucraft"
+  },
+  "classic_cobblestone": {
+    "path": "minecraft"
+  }
+}

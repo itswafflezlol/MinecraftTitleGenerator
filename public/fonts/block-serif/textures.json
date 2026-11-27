@@ -1,0 +1,37 @@
+{
+  "textures": {
+    "flat": {
+      "name": "Flat",
+      "authors": ["Dragonslayr15001"]
+    },
+    "brass": {
+      "name": "Brass",
+      "authors": ["Dragonslayr15001"],
+      "border": "#3d1f0a"
+    },
+    "colourful": {
+      "name": "Colourful",
+      "authors": ["Dragonslayr15001"]
+    }
+  },
+  "overlays": {
+    "highlight_top": {
+      "name": "Highlight Top",
+      "authors": ["Dragonslayr15001"]
+    },
+    "highlight_bottom": {
+      "name": "Highlight Bottom",
+      "authors": ["Dragonslayr15001"]
+    },
+    "half_gradient": {
+      "name": "Half Gradient",
+      "authors": ["Dragonslayr15001"]
+    },
+    "half_highlights": {
+      "name": "Half Highlights",
+      "authors": ["Dragonslayr15001"]
+    }
+  },
+  "primary": "brass",
+  "secondary": "colourful"
+}

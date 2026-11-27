@@ -1,0 +1,150 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["Ewan Howell"]
+    },
+    "cracked": {
+      "authors": ["Ewan Howell"],
+      "variants": {
+        "cracked_left": {
+          "density": 3
+        },
+        "cracked_right": {
+          "density": 3
+        },
+        "cracked_old": {
+          "density": 4
+        },
+        "cracked_old_pixelated": {
+          "density": 1
+        }
+      },
+      "density": 3
+    },
+    "atmosphere": {
+      "authors": ["Ewan Howell"],
+      "border": "#36005d"
+    },
+    "bevelled_gold": {
+      "authors": ["Ewan Howell"],
+      "density": 4,
+      "border": "#3f0f0f"
+    },
+    "bubbles": {
+      "authors": ["Ewan Howell"],
+      "border": "#1d0e46"
+    },
+    "neon": {
+      "authors": ["Ewan Howell"],
+      "border": "#18041a"
+    },
+    "neon_glow": {
+      "authors": ["Ewan Howell"],
+      "border": "#18041a"
+    },
+    "sunset": {
+      "authors": ["Ewan Howell"],
+      "border": "#150b2d"
+    },
+    "creeper": {
+      "category": "Entities",
+      "authors": ["B1tseK", "Ewan Howell"],
+      "variants": {
+        "bee_entity": {
+          "name": "Bee (Entity)"
+        },
+        "bogged": {},
+        "creaking": {},
+        "drowned": {},
+        "enderman_entity": {
+          "name": "Enderman (Entity)"
+        },
+        "fox": {},
+        "snow_fox": {
+          "name": "Fox (Snow)"
+        },
+        "cold_frog": {
+          "name": "Frog (Cold)"
+        },
+        "temperate_frog": {
+          "name": "Frog (Temperate)"
+        },
+        "warm_frog": {
+          "name": "Frog (Warm)"
+        },
+        "glow_squid_entity": {
+          "name": "Glow Squid (Entity)"
+        },
+        "husk": {},
+        "iron_golem": {},
+        "magma_cube": {},
+        "skeleton": {},
+        "slime": {},
+        "villager": {},
+        "vindicator": {},
+        "witch": {},
+        "zombie": {},
+        "zombie_villager": {}
+      }
+    },
+    "fired": {
+      "authors": ["Ewan Howell"],
+      "border": "#021935",
+      "overlays": [
+        {
+          "overlay": "outline_fade_inverted",
+          "opacity": 80
+        }
+      ],
+      "edgeOverlays": [
+        {
+          "overlay": "edge_outline_fade",
+          "opacity": 46
+        }
+      ]
+    },
+    "coconut": {
+      "authors": ["B1tseK"],
+      "border": "#2e170c"
+    },
+    "lagoona": {
+      "authors": ["B1tseK", "Ewan Howell"],
+      "border": "#0a2b6b"
+    },
+    "furnace": {
+      "authors": ["B1tseK"],
+      "border": "#191919"
+    }
+  },
+  "overlays": {
+    "highlights_bottom": {
+      "name": "Highlights (Bottom)",
+      "authors": ["Ewan Howell"]
+    },
+    "highlights_top": {
+      "name": "Highlights (Top)",
+      "authors": ["Ewan Howell"]
+    },
+    "glass": {
+      "authors": ["B1tseK"]
+    },
+    "glass_old": {
+      "name": "Glass (Old)",
+      "authors": ["B1tseK"]
+    },
+    "highlights_right": {
+      "name": "Highlights (Right)",
+      "authors": ["B1tseK"]
+    },
+    "highlights_left": {
+      "name": "Highlights (Left)",
+      "authors": ["B1tseK"]
+    },
+    "glass_tempered": {
+      "name": "Glass (Tempered)",
+      "authors": ["B1tseK"]
+    }
+  },
+  "primary": "cracked",
+  "secondary": "gradient"
+}

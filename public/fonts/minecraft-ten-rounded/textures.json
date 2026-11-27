@@ -1,0 +1,12 @@
+{
+  "textures": {
+    "flat": {},
+    "cracked": {
+      "authors": ["loganroman"],
+      "basedOn": "minecraft-ten.cracked",
+      "density": 3
+    }
+  },
+  "overlays": {},
+  "primary": "cracked"
+}

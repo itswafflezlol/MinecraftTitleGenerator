@@ -1,0 +1,135 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["Ewan Howell"]
+    },
+    "edition": {
+      "type": "strip",
+      "overlays": [
+        { "overlay": "highlights_bottom", "blend": "source-over", "colours": ["#fff9f7"], "opacity": 61 }
+      ],
+      "authors": ["Ewan Howell"]
+    },
+    "gradient": {
+      "authors": ["Cubeoidal"],
+      "basedOn": "strips.default.gradient"
+    },
+    "flat_coloured": {
+      "type": "strip",
+      "authors": ["Ewan Howell"]
+    },
+    "bubbles": {
+      "authors": ["Cubeoidal"],
+      "basedOn": "minecraft-ten.bubbles",
+      "border": "#1d0e46"
+    },
+    "mangrove": {
+      "name": "Mangrove (Wild Update)",
+      "authors": ["Cubeoidal"],
+      "basedOn": "minecraft-ten.mangrove"
+    },
+    "oak_planks": {
+      "type": "strip",
+      "category": "Planks",
+      "basedOn": "strips.minecraft-ten.oak_planks",
+      "border": "#322414",
+      "variants": {
+        "spruce_planks": {
+          "border": "#322618"
+        },
+        "birch_planks": {
+          "border": "#4a4129"
+        },
+        "jungle_planks": {
+          "border": "#362314"
+        },
+        "acacia_planks": {
+          "border": "#4c220d"
+        },
+        "dark_oak_planks": {
+          "border": "#1e1105"
+        },
+        "mangrove_planks": {
+          "border": "#301011"
+        },
+        "cherry_planks": {
+          "border": "#704945"
+        },
+        "bamboo_planks": {
+          "border": "#4a4129"
+        },
+        "crimson_planks": {
+          "border": "#260414"
+        },
+        "warped_planks": {
+          "border": "#072825"
+        }
+      }
+    },
+    "dots": {
+      "authors": ["Ewan Howell"]
+    },
+    "bevelled_gold": {
+      "authors": ["PopitTart"],
+      "basedOn": "minecraft-ten.bevelled_gold",
+      "density": 4,
+      "border": "#3f0f0f"
+    },
+    "pride": {
+      "type": "strip",
+      "basedOn": "strips.default.pride",
+      "variants": {
+        "aroace": {},
+        "aromantic": {},
+        "asexual": {},
+        "bisexual": {},
+        "enby": {},
+        "femboy": {
+          "basedOn": "strips.default.femboy"
+        },
+        "fluid": {},
+        "gay": {},
+        "intersex": {
+          "type": "sheet"
+        },
+        "lesbian": {},
+        "pansexual": {},
+        "trans": {},
+        "transfeminine": {
+          "basedOn": "strips.default.transfeminine"
+        },
+        "transmasculine": {
+          "basedOn": "strips.default.transmasculine"
+        }
+      }
+    },
+    "neon_glow": {
+      "category": "Neon",
+      "authors": ["MCAlexisYT"],
+      "basedOn": "minecraft-ten.neon_glow",
+      "border": "#18041a",
+      "variants": {
+        "neon": {}
+      }
+    },
+    "midnight": {
+      "basedOn": "minecraft-ten.midnight"
+    },
+    "mob_vote": {
+      "type": "strip",
+      "overlays": [
+        { "overlay": "outline", "blend": "source-over", "colours": ["#f37eff"], "opacity": 68 }
+      ],
+      "authors": ["Ewan Howell"],
+      "variants": {
+        "mob_vote_gold": {
+          "type": "sheet",
+          "overlays": null
+        }
+      }
+    }
+  },
+  "overlays": {},
+  "primary": "edition",
+  "secondary": "gradient"
+}

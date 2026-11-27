@@ -1,0 +1,25 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["Ewan Howell"]
+    },
+    "dungeons": {
+      "authors": ["Ewan Howell"],
+      "border": "#27061c"
+    },
+    "netherite_skull": {
+      "authors": ["Patrow1"],
+      "border": "#111111"
+    }
+  },
+  "overlays": {
+    "highlights_bottom": {
+      "name": "Highlights (Bottom)",
+      "authors": ["Ewan Howell"]
+    },
+    "highlights_top": {
+      "name": "Highlights (Top)",
+      "authors": ["Ewan Howell"]
+    }
+  }
+}

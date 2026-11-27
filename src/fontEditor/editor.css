@@ -1,0 +1,25 @@
+html,
+body,
+#app {
+  height: 100%;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.settings > section + section {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.editor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}

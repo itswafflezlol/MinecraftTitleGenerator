@@ -1,0 +1,17 @@
+{
+  "textures": {
+    "flat": {
+      "authors": ["Westbot"]
+    },
+    "smooth": {
+      "type": "strip",
+      "overlays": [
+        { "overlay": "highlights_bottom", "blend": "source-over", "colours": ["#faedea"], "opacity": 46 }
+      ],
+      "basedOn": "strips.default.smooth"
+    }
+  },
+  "overlays": {},
+  "primary": "smooth",
+  "secondary": "smooth"
+}

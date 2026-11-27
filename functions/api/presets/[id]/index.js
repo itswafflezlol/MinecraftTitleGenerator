@@ -1,0 +1,6 @@
+import { deletePreset, getPreset, renamePreset, replacePreset } from "#server/presets.js"
+
+export const onRequestGet = getPreset
+export const onRequestPatch = renamePreset
+export const onRequestPut = replacePreset
+export const onRequestDelete = deletePreset
